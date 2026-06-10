@@ -1,6 +1,53 @@
 package com.project.back_end.services;
-
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import com.project.back_end.models.Prescription;
+import com.project.back_end.repo.PrescriptionRepository;
+@Service
 public class PrescriptionService {
+    private final PrescriptionRepository prescriptionRepository;
+    public PrescriptionService(PrescriptionRepository prescriptionRepository) {
+        this.prescriptionRepository = prescriptionRepository;
+    }
+    @Transactional
+    public Map<String, Object> savePrescription(Prescription prescription) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            List<Prescription> existingPrescriptions = prescriptionRepository.findByAppointmentId(prescription.getAppointmentId());
+            if (!existingPrescriptions.isEmpty()) {
+                response.put("status", 400);
+                response.put("message", "Prescription already exists for this appointment");
+                return response;
+            }
+            prescriptionRepository.save(prescription);
+            response.put("status", 201);
+            response.put("message", "Prescription saved successfully");
+            return response;
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("status", 500);
+            response.put("message", "An error occurred while saving the prescription");
+            return response;
+        }
+    }
+    @Transactional
+    public Map<String, Object> getPrescription(Long appointmentId) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            List<Prescription> prescriptions = prescriptionRepository.findByAppointmentId(appointmentId);
+            response.put("status", 200);
+            response.put("data", prescriptions);
+            return response;
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("status", 500);
+            response.put("message", "An error occurred while fetching the prescription");
+            return response;
+        }
+    }
     
  // 1. **Add @Service Annotation**:
 //    - The `@Service` annotation marks this class as a Spring service component, allowing Spring's container to manage it.

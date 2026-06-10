@@ -1,39 +1,52 @@
 package com.project.back_end.repo;
 
-public interface DoctorRepository {
-   // 1. Extend JpaRepository:
-//    - The repository extends JpaRepository<Doctor, Long>, which gives it basic CRUD functionality.
-//    - This allows the repository to perform operations like save, delete, update, and find without needing to implement these methods manually.
-//    - JpaRepository also includes features like pagination and sorting.
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
-// Example: public interface DoctorRepository extends JpaRepository<Doctor, Long> {}
+import com.project.back_end.models.Doctor;
 
-// 2. Custom Query Methods:
+import java.util.List;
 
-//    - **findByEmail**:
-//      - This method retrieves a Doctor by their email.
-//      - Return type: Doctor
-//      - Parameters: String email
+@Repository
+public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
-//    - **findByNameLike**:
-//      - This method retrieves a list of Doctors whose name contains the provided search string (case-sensitive).
-//      - The `CONCAT('%', :name, '%')` is used to create a pattern for partial matching.
-//      - Return type: List<Doctor>
-//      - Parameters: String name
+    Doctor findByEmail(String email);
 
-//    - **findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase**:
-//      - This method retrieves a list of Doctors where the name contains the search string (case-insensitive) and the specialty matches exactly (case-insensitive).
-//      - It combines both fields for a more specific search.
-//      - Return type: List<Doctor>
-//      - Parameters: String name, String specialty
+    // Search by name (case-insensitive)
+    List<Doctor> findByNameContainingIgnoreCase(String name);
 
-//    - **findBySpecialtyIgnoreCase**:
-//      - This method retrieves a list of Doctors with the specified specialty, ignoring case sensitivity.
-//      - Return type: List<Doctor>
-//      - Parameters: String specialty
+    // Search by specialty (case-insensitive)
+    List<Doctor> findBySpecialtyIgnoreCase(String specialty);
 
-// 3. @Repository annotation:
-//    - The @Repository annotation marks this interface as a Spring Data JPA repository.
-//    - Spring Data JPA automatically implements this repository, providing the necessary CRUD functionality and custom queries defined in the interface.
+    // Search by name + specialty (case-insensitive)
+    List<Doctor> findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase(String name, String specialty);
+
+    // Custom LIKE search (case-sensitive)
+    @Query("SELECT d FROM Doctor d WHERE d.name LIKE CONCAT('%', :name, '%')")
+    List<Doctor> findByNameLike(@Param("name") String name);
+
+    // Custom query for name + specialty (used in AppService)
+    @Query("""
+        SELECT d FROM Doctor d
+        WHERE LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%'))
+        AND LOWER(d.specialty) = LOWER(:specialty)
+    """)
+    List<Doctor> filterByNameAndSpecialty(@Param("name") String name,
+                                          @Param("specialty") String specialty);
+   //filter by name
+      @Query("""
+SELECT d FROM Doctor d
+WHERE LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%'))
+""")
+List<Doctor> filterByName(@Param("name") String name);
+@Query("""
+SELECT d FROM Doctor d
+WHERE LOWER(d.specialty) = LOWER(:specialty)
+""")
+List<Doctor> filterBySpecialty(@Param("specialty") String specialty);
+@Query("SELECT d FROM Doctor d")
+List<Doctor> filterByAvailableTime(@Param("time") String time);
 
 }

@@ -70,3 +70,81 @@
 
     If saving fails, show an error message
 */
+import { getDoctors, filterDoctors, saveDoctor } from './adminService.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadDoctorCards();
+
+  const searchBar = document.getElementById('searchBar');
+  const timeFilter = document.getElementById('timeFilter');
+  const specialtyFilter = document.getElementById('specialtyFilter');
+
+  searchBar.addEventListener('input', filterDoctorsOnChange);
+  timeFilter.addEventListener('change', filterDoctorsOnChange);
+  specialtyFilter.addEventListener('change', filterDoctorsOnChange);
+});
+
+async function loadDoctorCards() {
+  try {
+    const doctors = await getDoctors();
+    renderDoctorCards(doctors);
+  } catch (error) {
+    console.error('Error loading doctors:', error);
+  }
+} 
+
+
+async function filterDoctorsOnChange() {
+  const name = document.getElementById('searchBar').value.trim() || null;
+  const time = document.getElementById('timeFilter').value || null;
+  const specialty = document.getElementById('specialtyFilter').value || null;
+  
+  try {
+    const doctors = await filterDoctors(name, time, specialty);
+    if (doctors.length > 0) {
+      renderDoctorCards(doctors);
+    } else {
+      document.getElementById('content').innerHTML = '<p>No doctors found with the given filters.</p>';
+    }
+  } catch (error) {
+    console.error('Error filtering doctors:', error);
+    alert('An error occurred while filtering doctors. Please try again.');
+  }
+}
+
+function renderDoctorCards(doctors) {
+  const contentDiv = document.getElementById('content');
+  contentDiv.innerHTML = '';
+  doctors.forEach(doctor => {
+    const card = createDoctorCard(doctor);
+    contentDiv.appendChild(card);
+  });
+}
+
+async function adminAddDoctor() {
+  const name = document.getElementById('doctorName').value.trim();
+  const email = document.getElementById('doctorEmail').value.trim();
+  const phone = document.getElementById('doctorPhone').value.trim();
+  const password = document.getElementById('doctorPassword').value;
+  const specialty = document.getElementById('doctorSpecialty').value;
+  const availableTimes = Array.from(document.querySelectorAll('.available-time:checked')).map(cb => cb.value);
+
+  const token = localStorage.getItem('token');
+  if (!token) {
+    alert('You must be logged in to add a doctor.');
+    return;
+  }
+
+  const doctor = { name, email, phone, password, specialty, availableTimes };
+
+  try {
+    await saveDoctor(doctor, token);
+    alert('Doctor added successfully!');
+    closeModal('addDoctor');
+    loadDoctorCards();
+  } catch (error) {
+    console.error('Error adding doctor:', error);
+    alert('An error occurred while adding the doctor. Please try again.');
+  }
+} 
+

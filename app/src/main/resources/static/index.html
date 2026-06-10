@@ -102,3 +102,40 @@ and triggers modal-based login functionality.
     * Properly close all opened tags to complete the document structure.
 
  -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select Role</title>
+    <link rel="icon" href="../assets/images/logo/Logo.png">
+    <link rel="stylesheet" href="../assets/css/index.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../js/util.js" defer></script> 
+    <script src="../js/render.js" defer></script>
+    <script src="../js/components/header.js" defer></script>
+    <script src="../js/components/footer.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <div class="wrapper">
+            <div id="header"></div>
+            <main>  
+                <h1>Select Your Role</h1>
+                <div class="role-buttons">
+                 <button id="adminButton" onclick="openModal('adminLogin')">Admin</button>
+<button id="patientButton" onclick="window.location.href='/pages/patientDashboard.html'">Patient</button>
+<button id="doctorButton" onclick="openModal('doctorLogin')">Doctor</button>
+                </div>
+            </main>
+            <div id="footer"></div>
+        </div>
+    </div>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span id="modal-close" class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>          
+    <script type="module" src="../js/services/index.js" defer></script>
+</body>
+</html> 

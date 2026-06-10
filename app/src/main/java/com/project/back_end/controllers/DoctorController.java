@@ -1,7 +1,17 @@
 package com.project.back_end.controllers;
-
-
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import com.project.back_end.DTO.Login;
+import com.project.back_end.models.Doctor;
+import com.project.back_end.repo.DoctorRepository;
+import com.project.back_end.services.AppService;
+import com.project.back_end.services.DoctorService;
+@RestController
+@RequestMapping("${api.path}doctor")
 public class DoctorController {
+
 
 // 1. Set Up the Controller Class:
 //    - Annotate the class with `@RestController` to define it as a REST controller that serves JSON responses.

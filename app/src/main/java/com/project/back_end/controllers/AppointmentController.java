@@ -1,7 +1,16 @@
 package com.project.back_end.controllers;
 
-
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import com.project.back_end.models.Patient;
+import com.project.back_end.models.Appointment;
+import com.project.back_end.services.AppService;
+import com.project.back_end.services.AppointmentService;
+@RestController
+@RequestMapping("${api.path}appointments")
 public class AppointmentController {
+
 
 // 1. Set Up the Controller Class:
 //    - Annotate the class with `@RestController` to define it as a REST API controller.

@@ -1,4 +1,15 @@
 package com.project.back_end.controllers;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import com.project.back_end.DTO.Login;
+import com.project.back_end.models.Patient;
+import com.project.back_end.repo.PatientRepository;
+import com.project.back_end.services.AppService;
+import com.project.back_end.services.PatientService;
+@RestController
+@RequestMapping("${api.path}patient")
 
 public class PatientController {
 
