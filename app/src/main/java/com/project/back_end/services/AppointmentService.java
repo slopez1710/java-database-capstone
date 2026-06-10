@@ -103,6 +103,14 @@ public class AppointmentService {
             e.printStackTrace();    
             return "Failed to update appointment status";
         }
+    }
+
+    public void updateStatus(long id, int status) {
+        appointmentRepository.updateStatus(status, id);
+    }
+      public List<Appointment> getAppointmentsForDoctor(Long doctorId, LocalDateTime start, LocalDateTime end) {
+        return appointmentRepository.findByDoctorIdAndAppointmentTimeBetween(doctorId, start, end);
+    }
     }   
 
 // 1. **Add @Service Annotation**:
@@ -146,4 +154,4 @@ public class AppointmentService {
 //    - Instruction: Add `@Transactional` before this method to ensure atomicity when updating appointment status.
 
 
-}
+

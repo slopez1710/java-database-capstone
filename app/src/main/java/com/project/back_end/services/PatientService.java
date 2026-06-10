@@ -8,6 +8,8 @@ import com.project.back_end.models.Appointment;
 import com.project.back_end.models.Patient;
 import com.project.back_end.repo.AppointmentRepository;
 import com.project.back_end.repo.PatientRepository;
+import com.project.back_end.services.TokenService;
+import com.project.back_end.services.AppService;
 
 @Service
 public class PatientService {
@@ -112,6 +114,19 @@ public class PatientService {
             return null;
         }
     }
+
+    public Patient getPatientByEmail(String email) {
+        return patientRepository.findByEmail(email);
+    }
+
+    public Patient getPatientByEmailOrPhone(String email, String phone) {
+        return patientRepository.findByEmailOrPhone(email, phone);
+    }
+
+    public Patient savePatient(Patient patient) {
+        return patientRepository.save(patient);
+    }
+
 }
 
 // 1. **Add @Service Annotation**:
